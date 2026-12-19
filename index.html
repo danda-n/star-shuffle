@@ -1,0 +1,54 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Shuffle — Random Movie Stars</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#352032,transparent 65%),#140f18;color:#fff4d8;text-align:center;font-family:Georgia,serif}
+main{width:min(92%,760px);padding:40px 0}
+header,footer,button,li:before{font: bold 13px 'Courier New',monospace;text-transform:uppercase;letter-spacing:3px}
+header{color:#ffb74f}
+h1{font-size:clamp(44px,11vw,106px);letter-spacing:-.07em;margin:10px 0 30px;line-height:1}
+em{color:#ff785e}
+ol{list-style:none;padding:12px 6%;background:#fff0cd;color:#241823;position:relative;box-shadow:0 12px 35px #0005;margin:0 0 34px;transform:rotate(-1deg);mask:radial-gradient(circle at left,transparent 12px,black 13px) left/51% 100% no-repeat,radial-gradient(circle at right,transparent 12px,black 13px) right/51% 100% no-repeat}
+li{display:flex;align-items:center;justify-content:center;position:relative;font-size:clamp(20px,5vw,47px);letter-spacing:-.045em;padding:0 8%;min-height:clamp(76px,12vh,110px);animation:reveal .3s ease-out both}
+li+li{border-top:2px dashed #37223240}
+li:before{content:'0' counter(list-item);position:absolute;left:0;color:#a33e30;letter-spacing:1px}
+li:nth-child(2){animation-delay:.06s}li:last-child{animation-delay:.12s}
+button{background:#ff785e;border:0;border-radius:50px;color:#22121c;padding:19px 42px;font-size:18px;letter-spacing:2px;box-shadow:0 5px #ad4233;cursor:pointer;display:inline-flex;align-items:center;gap:14px}
+button:hover{background:#ff987c}button:active{transform:translateY(4px);box-shadow:none}
+footer{margin-top:24px;color:#c5afbe;font-size:11px;letter-spacing:1px}
+@keyframes reveal{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){li{animation:none}}
+@media(pointer:coarse){footer{display:none}}
+</style>
+<main>
+<header>★ &nbsp; Hollywood A-list &nbsp; ★</header>
+<h1>Star <em>Shuffle</em></h1>
+<ol aria-live="polite" aria-atomic="true"></ol>
+<button type="button"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h3c6 0 7 14 13 14h4m-4-4 4 4-4 4M2 19h3q3 0 5-4m4-6q2-4 4-4h4m-4-4 4 4-4 4"/></svg>Random</button>
+<footer>or press space to shuffle</footer>
+</main>
+<script>
+const stars = `Tom Cruise|Leonardo DiCaprio|Brad Pitt|Angelina Jolie|Julia Roberts|Will Smith|Meryl Streep|Denzel Washington|Morgan Freeman|Johnny Depp|Scarlett Johansson|Margot Robbie|Ryan Gosling|Tom Hanks|Jennifer Lawrence|Emma Stone|Robert Downey Jr.|Samuel L. Jackson|Keanu Reeves|Sandra Bullock|Anne Hathaway|Chris Hemsworth|Matt Damon|Ben Affleck|Natalie Portman|Nicole Kidman|George Clooney|Harrison Ford|Dwayne Johnson|Ryan Reynolds|Jennifer Aniston|Emma Watson|Daniel Radcliffe|Zendaya|Tom Holland|Christian Bale|Bruce Willis|Jim Carrey|Adam Sandler|Eddie Murphy|Jackie Chan|Arnold Schwarzenegger|Sylvester Stallone|Vin Diesel|Cameron Diaz|Kate Winslet|Charlize Theron|Halle Berry|Gal Gadot|Salma Hayek|Reese Witherspoon|Robert De Niro|Al Pacino|Hugh Jackman|Chris Evans|Chris Pratt|Jason Statham|Daniel Craig|Joaquin Phoenix|Timothée Chalamet|Florence Pugh|Cate Blanchett|Mila Kunis|Jennifer Lopez|Audrey Hepburn|Marilyn Monroe|Jack Nicholson|Robin Williams|Heath Ledger|Uma Thurman|Drew Barrymore|Matthew McConaughey`.split('|');
+let previous = [];
+function shuffle(){
+  const pool = stars.filter(name => !previous.includes(name));
+  previous = Array.from({length:3}, () => pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  document.querySelector('ol').replaceChildren(...previous.map(name => {
+    const row = document.createElement('li');
+    row.textContent = name;
+    return row;
+  }));
+}
+document.querySelector('button').onclick = shuffle;
+document.addEventListener('keydown', event => {
+  if(event.code === 'Space' && event.target === document.body){
+    event.preventDefault();
+    if(!event.repeat) shuffle();
+  }
+});
+shuffle();
+</script>
+</html>
