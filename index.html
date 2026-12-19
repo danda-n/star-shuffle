@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Star Shuffle — Random Movie Stars</title>
+<title>Star Shuffle — Celebrities & Meals</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#352032,transparent 65%),#140f18;color:#fff4d8;text-align:center;font-family:Georgia,serif}
@@ -22,29 +22,56 @@ footer{margin-top:24px;color:#c5afbe;font-size:11px;letter-spacing:1px}
 @keyframes reveal{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){li{animation:none}}
 @media(pointer:coarse){footer{display:none}}
+
+.categories{display:inline-flex;border:1px solid #795863;border-radius:32px;padding:4px;margin-bottom:24px}
+.categories button{font-size:13px;letter-spacing:1px;padding:12px 18px;box-shadow:none}
+.categories button[aria-pressed=false]{background:transparent;color:#fff0cd}
+.categories button[aria-pressed=false]:hover{background:#ffffff18}
+.categories button:active{transform:none}
+h1{margin-bottom:18px}
 </style>
 <main>
-<header>★ &nbsp; Hollywood A-list &nbsp; ★</header>
+<header>★ &nbsp; Pick a category &nbsp; ★</header>
 <h1>Star <em>Shuffle</em></h1>
+<div class="categories" role="group" aria-label="Category">
+<button aria-pressed="true" value="stars">Celebrities</button>
+<button aria-pressed="false" value="meals">Meals</button>
+</div>
 <ol aria-live="polite" aria-atomic="true"><li>?</li><li>?</li><li>?</li></ol>
 <button type="button"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h3c6 0 7 14 13 14h4m-4-4 4 4-4 4M2 19h3q3 0 5-4m4-6q2-4 4-4h4m-4-4 4 4-4 4"/></svg>Random</button>
 <footer>or press space to shuffle</footer>
 </main>
 <script>
 const stars = `Tom Cruise|Leonardo DiCaprio|Brad Pitt|Angelina Jolie|Julia Roberts|Will Smith|Meryl Streep|Denzel Washington|Morgan Freeman|Johnny Depp|Scarlett Johansson|Margot Robbie|Ryan Gosling|Tom Hanks|Jennifer Lawrence|Emma Stone|Robert Downey Jr.|Samuel L. Jackson|Keanu Reeves|Sandra Bullock|Anne Hathaway|Chris Hemsworth|Matt Damon|Ben Affleck|Natalie Portman|Nicole Kidman|George Clooney|Harrison Ford|Dwayne Johnson|Ryan Reynolds|Jennifer Aniston|Emma Watson|Daniel Radcliffe|Zendaya|Tom Holland|Christian Bale|Bruce Willis|Jim Carrey|Adam Sandler|Eddie Murphy|Jackie Chan|Arnold Schwarzenegger|Sylvester Stallone|Vin Diesel|Cameron Diaz|Kate Winslet|Charlize Theron|Halle Berry|Gal Gadot|Salma Hayek|Reese Witherspoon|Robert De Niro|Al Pacino|Hugh Jackman|Chris Evans|Chris Pratt|Jason Statham|Daniel Craig|Joaquin Phoenix|Timothée Chalamet|Florence Pugh|Cate Blanchett|Mila Kunis|Jennifer Lopez|Audrey Hepburn|Marilyn Monroe|Jack Nicholson|Robin Williams|Heath Ledger|Uma Thurman|Drew Barrymore|Matthew McConaughey`.split('|');
-let previous = [];
+const meals = 'Spaghetti Bolognese|Mashed potatoes|Fried chicken|Chicken nuggets|French fries|Fish and chips|Cheeseburger|Hot dog|Pepperoni pizza|Grilled cheese|Tomato soup|Chicken noodle soup|Scrambled eggs|French toast|Pancakes|Waffles|Bacon and eggs|Cheese omelette|Garlic bread|Mac and cheese|Lasagna|Spaghetti and meatballs|Caesar salad|Potato salad|Fried rice|Chicken curry|Beef stew|Roast chicken|Baked potato|Onion rings|Chicken wings|Ham sandwich|Tuna sandwich|Chicken wrap|Beef tacos|Nachos|Burrito|Spring rolls|Sushi|Ramen|Dumplings|Meatloaf|Steak and fries|Pasta salad|Egg fried noodles|Cheese pizza|Roast beef|Apple pie|Chocolate cake|Ice cream|Banana bread|Rice pudding|Fish fingers|Barbecue ribs|Sweet potato fries|Mushroom soup|Cheese toast|Butter chicken|Chicken kebab|Avocado toast'.split('|');
+const categories = {stars, meals};
+const rounds = {stars: [], meals: []};
+let category = 'stars';
+const buttons = document.querySelectorAll('.categories button');
+for(const button of buttons){
+  button.onclick = () => {
+    if(category === button.value) return;
+    category = button.value;
+    for(const option of buttons) option.setAttribute('aria-pressed', option === button);
+    render();
+  };
+}
 function shuffle(){
-  const pool = stars.filter(name => !previous.includes(name));
-  previous = Array.from({length:3}, () => pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  const pool = categories[category].filter(name => !rounds[category].includes(name));
+  rounds[category] = Array.from({length:3}, () => pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  render();
+}
+function render(){
+  const previous = rounds[category].length ? rounds[category] : ['?', '?', '?'];
   document.querySelector('ol').replaceChildren(...previous.map(name => {
     const row = document.createElement('li');
     row.textContent = name;
     return row;
   }));
 }
-document.querySelector('button').onclick = shuffle;
+document.querySelector('main > button').onclick = shuffle;
 document.addEventListener('keydown', event => {
-  if(event.code === 'Space' && event.target === document.body){
+  if(event.code === 'Space' && (event.target === document.body || event.target.matches(".categories button"))){
     event.preventDefault();
     if(!event.repeat) shuffle();
   }
